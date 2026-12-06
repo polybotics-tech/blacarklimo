@@ -47,9 +47,9 @@ export const metadata: Metadata = {
   creator: "Polybotics Tech Hub",
 
   // Google Search Console Verification
-  verification: {
-    google: "C8bMgfCXi1vpTpytLXXibpp66wtMAUwmgpjcLKGdbTA",
-  },
+  // verification: {
+  //   google: "C8bMgfCXi1vpTpytLXXibpp66wtMAUwmgpjcLKGdbTA",
+  // },
 
   openGraph: {
     type: "website",
@@ -83,7 +83,7 @@ export default function RootLayout({
 
         <ReduxProvider>{children}</ReduxProvider>
 
-        {/* Google Analytics */}
+        {/* Google Analytics 
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-BP0LY2P5ZS"
           strategy="afterInteractive"
@@ -96,7 +96,7 @@ export default function RootLayout({
             gtag('js', new Date());
             gtag('config', 'G-BP0LY2P5ZS');
           `}
-        </Script>
+        </Script>*/}
       </body>
     </html>
   );
