@@ -19,6 +19,7 @@
 
 # production
 /build
+/dist
 
 # admin
 /public/assets/apps
