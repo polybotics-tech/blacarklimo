@@ -3,6 +3,7 @@ import {
   BookingFormType,
   BookingPricingOptionsType,
   LocationType,
+  VehicleType,
 } from "@/src/libs/types";
 import {
   calculateBillableHours,
@@ -18,10 +19,9 @@ export const MINIMUM_SUBTOTAL_PER_TRIP = 65;
 export const MINIMUM_SUBTOTAL_PER_HOUR = 100;
 
 export const STARTING_HOUR_FOR_REDUCTION = 3;
-export const STARTING_MILE_FOR_REDUCTION_30 = 30;
-export const STARTING_MILE_FOR_REDUCTION_50 = 50;
-export const STARTING_MILE_FOR_REDUCTION_80 = 80;
-export const STARTING_MILE_FOR_REDUCTION_110 = 110;
+export const FIXED_MILE_AT_30 = 30;
+export const FIXED_MILE_AT_50 = 50;
+export const FIXED_MILE_AT_70 = 70;
 
 function calculatePercentageAmount(value: number, percentage: number) {
   return roundToCurrency(value * (percentage / 100));
@@ -50,10 +50,10 @@ export function calculateBookingCharges(
   const subtotal = booking.vehicle
     ? booking.tripChoice === "hourly"
       ? calSubTotalByHour(
-          booking.vehicle.pricePerHour,
           calculateBillableHours(estimatedDistance),
+          booking.vehicle,
         )
-      : calSubTotalByMile(booking.vehicle.pricePerMile, estimatedDistance)
+      : calSubTotalByMile(estimatedDistance, booking.vehicle)
     : 0;
 
   const discountPercentage = normalizePercentage(options.discountPercentage);
@@ -101,8 +101,13 @@ export function assertCompleteBooking(booking: BookingFormType) {
   return null;
 }
 
-function calSubTotalByHour(pricePerHour: number, billableHours: number) {
+function calSubTotalByHour(billableHours: number, vehicle: VehicleType) {
+  if (!vehicle) return 0;
+
+  const pricePerHour = vehicle?.pricePerHour ?? 0;
   let subtotal = pricePerHour * billableHours;
+
+  if (!pricePerHour || pricePerHour < 1) return 0;
 
   if (subtotal < MINIMUM_SUBTOTAL_PER_HOUR) {
     subtotal = MINIMUM_SUBTOTAL_PER_HOUR;
@@ -117,51 +122,48 @@ function calSubTotalByHour(pricePerHour: number, billableHours: number) {
   return roundToCurrency(subtotal);
 }
 
-function calSubTotalByMile(pricePerMile: number, estimatedDistance: number) {
-  let subtotal = pricePerMile * estimatedDistance;
+function calSubTotalByMile(estimatedDistance: number, vehicle: VehicleType) {
+  if (!vehicle) return 0;
 
+  const pricePerMile = vehicle?.pricePerMile ?? 0;
+  const vehicleCategory = vehicle.category;
+  let subtotal = 0;
+
+  if (!pricePerMile || pricePerMile < 1) return 0;
+
+  //--minimum safe checks
   if (estimatedDistance < 10) {
-    subtotal = pricePerMile * 10;
+    subtotal = pricePerMile * 10; //-- (charge for minimum 10 miles)
     return roundToCurrency(subtotal);
   }
 
   if (subtotal < MINIMUM_SUBTOTAL_PER_TRIP) {
-    subtotal = MINIMUM_SUBTOTAL_PER_TRIP;
+    subtotal = MINIMUM_SUBTOTAL_PER_TRIP; //-- (set to minimum allowed subtotal)
     return roundToCurrency(subtotal);
   }
 
-  if (
-    estimatedDistance > STARTING_MILE_FOR_REDUCTION_30 &&
-    estimatedDistance < STARTING_MILE_FOR_REDUCTION_50
-  ) {
-    subtotal = subtotal * 0.9; //-- (-10%)
-    return roundToCurrency(subtotal);
+  //--new price per mile request
+  if (vehicleCategory === "coach") {
+    subtotal = pricePerMile * estimatedDistance;
+  } else {
+    if (estimatedDistance >= FIXED_MILE_AT_70) {
+      subtotal = estimatedDistance * 4.5; //-- (charge $4.5 per mile greater than 70)
+    } else if (
+      estimatedDistance >= FIXED_MILE_AT_50 &&
+      estimatedDistance < FIXED_MILE_AT_70
+    ) {
+      subtotal = estimatedDistance * 5; //-- (charge $5 per mile 50-70)
+    } else if (
+      estimatedDistance >= FIXED_MILE_AT_30 &&
+      estimatedDistance < FIXED_MILE_AT_50
+    ) {
+      subtotal = estimatedDistance * 5.5; //-- (charge $5.5 per mile 30-50)
+    } else if (estimatedDistance < FIXED_MILE_AT_30) {
+      subtotal = estimatedDistance * 6.5; //-- (charge $6.5 per mile less than 30)
+    } else {
+      subtotal = pricePerMile * estimatedDistance;
+    }
   }
-
-  if (estimatedDistance > STARTING_MILE_FOR_REDUCTION_50) {
-    subtotal = estimatedDistance * 5; //-- (charge by $5 for all distance more than 50 miles)
-  }
-
-  // if (
-  //   estimatedDistance > STARTING_MILE_FOR_REDUCTION_50 &&
-  //   estimatedDistance < STARTING_MILE_FOR_REDUCTION_80
-  // ) {
-  //   subtotal = subtotal * 0.75; //-- (-25%)
-  //   return roundToCurrency(subtotal);
-  // }
-
-  // if (
-  //   estimatedDistance > STARTING_MILE_FOR_REDUCTION_80 &&
-  //   estimatedDistance < STARTING_MILE_FOR_REDUCTION_110
-  // ) {
-  //   subtotal = subtotal * 0.7; //-- (-30%)
-  //   return roundToCurrency(subtotal);
-  // }
-
-  // if (estimatedDistance > STARTING_MILE_FOR_REDUCTION_110) {
-  //   subtotal = subtotal * 0.65; //-- (-35%)
-  //   return roundToCurrency(subtotal);
-  // }
 
   return roundToCurrency(subtotal);
 }
