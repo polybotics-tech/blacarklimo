@@ -1,21 +1,29 @@
 "use client";
 
 import constants from "@/src/libs/constants";
-import { ArrowRight, ChevronLeft, Menu, Phone, X } from "lucide-react";
+import {
+  ArrowRight,
+  ChevronLeft,
+  Menu,
+  Phone,
+  X,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import React from "react";
 
 const DefaultNavigation = () => {
-  //--hooks
+  // Hooks
   const curPath = usePathname();
 
-  //--states
-  const [isMobileNavOpen, setIsMobileNavOpen] = React.useState<boolean>(false);
+  // States
+  const [isMobileNavOpen, setIsMobileNavOpen] =
+    React.useState<boolean>(false);
 
-  //--variables
+  // Variables
   const isBookingPage: boolean = curPath === "/booking";
+
   const navigationPaths: { name: string; url: string }[] = [
     { name: "Home", url: "/" },
     { name: "About Us", url: "/about" },
@@ -24,24 +32,29 @@ const DefaultNavigation = () => {
 
   return (
     <>
-      <nav className="w-full  sticky top-0 left-0 z-50 bg-pri-bg/70 backdrop-blur-sm">
+      <nav className="w-full sticky top-0 left-0 z-50 bg-pri-bg/70 backdrop-blur-sm">
         <div className="w-full max-w-5xl mx-auto py-4 md:py-2 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-          <Link href={"/"}>
+
+          {/* LOGO */}
+          <Link href="/">
             <div className="flex items-center gap-1">
               <div className="w-5 h-5 rounded-sm overflow-hidden">
                 <Image
                   alt="Blacarklimo Logo"
-                  src={"/assets/images/logo.png"}
+                  src="/assets/images/logo.png"
                   width={20}
                   height={20}
                 />
               </div>
+
               <p className="log-text">
-                Blacark<span className="text-sec-gold">limo</span>
+                Blacark
+                <span className="text-sec-gold">limo</span>
               </p>
             </div>
           </Link>
 
+          {/* DESKTOP NAVIGATION */}
           <ul className="hidden sm:flex items-center gap-6">
             {navigationPaths.map((nav, idx) => {
               const isActive = curPath === nav.url;
@@ -50,7 +63,11 @@ const DefaultNavigation = () => {
                 <li key={idx}>
                   <Link href={nav.url}>
                     <p
-                      className={`${isActive ? "font-medium text-sec-gold" : "hover:text-pri-text"}`}
+                      className={`${
+                        isActive
+                          ? "font-medium text-sec-gold"
+                          : "hover:text-pri-text"
+                      }`}
                     >
                       {nav.name}
                     </p>
@@ -60,6 +77,7 @@ const DefaultNavigation = () => {
             })}
           </ul>
 
+          {/* DESKTOP RIGHT SIDE */}
           <div className="hidden sm:flex items-center gap-2">
             <Link
               href={`tel:${constants.companyPhone}`}
@@ -70,6 +88,7 @@ const DefaultNavigation = () => {
                 strokeWidth={1.3}
                 className="text-sec-text group-hover:text-pri-text"
               />
+
               <p className="text-[9px] group-hover:text-pri-text">
                 {constants.companyPhone}
               </p>
@@ -77,7 +96,7 @@ const DefaultNavigation = () => {
 
             {!isBookingPage && (
               <Link
-                href={"/booking"}
+                href="/booking"
                 className="hidden md:flex px-8 py-2 rounded-3xl bg-pri-text hover:bg-sec-text text-pri-bg text-xs font-medium"
               >
                 Book A Ride
@@ -85,10 +104,17 @@ const DefaultNavigation = () => {
             )}
           </div>
 
-          {/**MOBILE NAVIGATION BUTTON */}
+          {/* MOBILE NAVIGATION BUTTON */}
           <button
+            type="button"
+            aria-label={
+              isMobileNavOpen ? "Close menu" : "Open menu"
+            }
+            aria-expanded={isMobileNavOpen}
             className="w-6 h-6 sm:hidden"
-            onClick={() => setIsMobileNavOpen((prev) => !prev)}
+            onClick={() =>
+              setIsMobileNavOpen((prev) => !prev)
+            }
           >
             {isMobileNavOpen ? (
               <X
@@ -106,11 +132,15 @@ const DefaultNavigation = () => {
           </button>
         </div>
 
-        {/**MOBILE NAV BAR */}
+        {/* MOBILE NAVIGATION */}
         <div
-          className={`sm:hidden w-full ${isMobileNavOpen ? "max-h-96" : "max-h-0"} overflow-hidden transition-all ease-in-out duration-300 absolute top-14 left-0 z-5 bg-pri-bg/95`}
+          className={`sm:hidden w-full ${
+            isMobileNavOpen
+              ? "max-h-[500px]"
+              : "max-h-0"
+          } overflow-hidden transition-all ease-in-out duration-300 absolute top-14 left-0 z-5 bg-pri-bg/95`}
         >
-          <ul className="flex flex-col items-center gap-8 py-8 ">
+          <ul className="flex flex-col items-center gap-8 py-8">
             {navigationPaths.map((nav, idx) => {
               const isActive = curPath === nav.url;
 
@@ -118,9 +148,17 @@ const DefaultNavigation = () => {
                 <li key={idx}>
                   <Link
                     href={nav.url}
-                    onClick={() => setIsMobileNavOpen(false)}
+                    onClick={() =>
+                      setIsMobileNavOpen(false)
+                    }
                   >
-                    <p className={`${isActive && "font-medium text-sec-gold"}`}>
+                    <p
+                      className={`${
+                        isActive
+                          ? "font-medium text-sec-gold"
+                          : ""
+                      }`}
+                    >
                       {nav.name}
                     </p>
                   </Link>
@@ -135,23 +173,36 @@ const DefaultNavigation = () => {
         </div>
       </nav>
 
-      {/**MOBILE ACTION BUTTON */}
+      {/* MOBILE ACTION BUTTON */}
       {!isBookingPage && (
         <div className="w-full py-2 px-4 sm:py-4 flex items-center justify-center gap-2 fixed bottom-0 left-0 z-50 bg-pri-bg/90 sm:bg-transparent backdrop-blur-sm sm:backdrop-blur-none md:hidden">
+          {/* PHONE BUTTON */}
           <Link
             href={`tel:${constants.companyPhone}`}
-            className=" sm:hidden w-10 h-10 rounded-full bg-card-bg flex items-center justify-center"
+            aria-label="Call Blacarklimo"
+            className="sm:hidden w-10 h-10 rounded-full bg-card-bg flex items-center justify-center"
           >
-            <Phone size={18} strokeWidth={1.3} className="text-pri-text" />
+            <Phone
+              size={18}
+              strokeWidth={1.3}
+              className="text-pri-text"
+            />
           </Link>
 
+          {/* BOOK A RIDE BUTTON */}
           <Link
-            href={"/booking"}
+            href="/booking"
             className="h-10 rounded-full flex flex-1 sm:flex-none items-center justify-center gap-2 bg-pri-text sm:bg-pri-gold sm:border sm:border-pri-bg sm:w-2/5 sm:drop-shadow-shadow-glow sm:drop-shadow-xl"
           >
-            <p className="font-medium text-pri-bg">Book A Ride</p>
+            <p className="font-medium text-pri-bg">
+              Book A Ride
+            </p>
 
-            <ArrowRight size={18} strokeWidth={1.3} className="text-pri-bg" />
+            <ArrowRight
+              size={18}
+              strokeWidth={1.3}
+              className="text-pri-bg"
+            />
           </Link>
         </div>
       )}
@@ -159,14 +210,15 @@ const DefaultNavigation = () => {
   );
 };
 
-const BookingNavigation = ({ children }: BookingNavigationProps) => {
-  //--hooks
+const BookingNavigation = ({
+  children,
+}: BookingNavigationProps) => {
   const router = useRouter();
   const curPath = usePathname();
 
-  //--functions
   function goBack() {
-    const isBookingPage: boolean = curPath === "/booking";
+    const isBookingPage: boolean =
+      curPath === "/booking";
 
     if (isBookingPage) {
       router.replace("/");
@@ -179,6 +231,8 @@ const BookingNavigation = ({ children }: BookingNavigationProps) => {
     <main className="w-full h-dvh">
       <div className="w-full h-full relative">
         <button
+          type="button"
+          aria-label="Go back"
           onClick={goBack}
           className="w-10 sm:w-12 h-10 sm:h-12 rounded-full bg-card-bg hover:bg-sec-bg group centralize absolute top-4 md:top-6 left-4 md:left-6 z-10"
         >
