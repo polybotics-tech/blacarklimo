@@ -62,3 +62,48 @@ export function getLocalDateTimeString() {
 
   return localISOTime.slice(0, 16);
 }
+
+export function timeIsMoreThan(
+  time: string | number | Date,
+  options: {
+    inSec?: boolean;
+    inMin?: boolean;
+    inHour?: boolean;
+    duration?: number;
+  } = {},
+): boolean {
+  const {
+    inSec = false,
+    inMin = false,
+    inHour = false,
+    duration = 1,
+  } = options;
+
+  if (typeof duration !== "number") return false;
+
+  const now = Date.now();
+  const dt = new Date(time).getTime();
+
+  const diff = Number(now - dt);
+
+  const oneSec = 1000;
+  const oneMin = oneSec * 60;
+  const oneHour = oneMin * 60;
+
+  if (inSec) {
+    const secs = Number(diff / oneSec);
+    return Boolean(secs > duration);
+  }
+
+  if (inMin) {
+    const mins = Number(diff / oneMin);
+    return Boolean(mins > duration);
+  }
+
+  if (inHour) {
+    const hours = Number(diff / oneHour);
+    return Boolean(hours > duration);
+  }
+
+  return false;
+}

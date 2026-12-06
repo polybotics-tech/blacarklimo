@@ -1,3 +1,5 @@
+import { VehicleRecordType } from "@/src/utils/db/types";
+
 export type LocationType = {
   name?: string;
 
@@ -206,6 +208,12 @@ export type PayPalPaymentMethod = "paypal" | "venmo" | "card";
 export type AdminStateType = {
   accessToken: string | null;
   isLogged: boolean;
+};
+
+//---------
+export type FleetStateType = {
+  cachedRecord: VehicleRecordType[];
+  lastUpdated: Date | number | undefined;
 };
 
 //---------------

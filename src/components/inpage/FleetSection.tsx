@@ -4,13 +4,15 @@ import { ArrowLeft, ArrowRight, CarFront } from "lucide-react";
 import { FleetDefaultCard } from "@/src/components/reuseable/CardComponent";
 import { DefaultSectionHeader } from "@/src/components/reuseable/SectionHeaderComponent";
 import React from "react";
-import { popularVehicles } from "@/src/libs/vehicles";
 import Link from "next/link";
 import { VehicleCategoryType, VehicleType } from "@/src/libs/types";
 import { VehicleRecordType } from "@/src/utils/db/types";
-import toast from "react-hot-toast";
+import { useFleet } from "@/src/hooks/useFleet";
 
 const FleetSection = ({ screen }: FleetSectionProps) => {
+  //--hooks
+  const { fleet: cachedFleet, isFetchingFleet, refreshFleetList } = useFleet();
+
   //--refs
   const fleetScrollerRef = React.useRef<HTMLDivElement>(null);
 
@@ -18,8 +20,6 @@ const FleetSection = ({ screen }: FleetSectionProps) => {
   const [activeCategory, setActiveCategory] = React.useState<
     VehicleCategoryType | ""
   >("suv");
-  const [rawVehicles, setRawVehicles] = React.useState<VehicleRecordType[]>([]);
-  const [isFetching, setIsFetching] = React.useState(false);
 
   const [fleet, setFleet] = React.useState<VehicleRecordType[]>([]);
 
@@ -55,30 +55,6 @@ const FleetSection = ({ screen }: FleetSectionProps) => {
     });
   }
 
-  async function fetchAllVehicles() {
-    setIsFetching(true);
-
-    try {
-      const response = await fetch(`/api/fleet/?activeOnly=true`);
-      const data = await response.json();
-
-      if (!response.ok || !data?.success) {
-        toast.error(data?.message || "Something went wrong");
-        return;
-      }
-
-      setRawVehicles(data?.data?.vehicles);
-      return;
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error?.message : "Something went wrong",
-      );
-      return;
-    } finally {
-      setIsFetching(false);
-    }
-  }
-
   //--effects
   React.useEffect(() => {
     function updateDefaultCategory() {
@@ -93,9 +69,9 @@ const FleetSection = ({ screen }: FleetSectionProps) => {
       const defaultVehicles: VehicleRecordType[] = [];
 
       if (activeCategory === "") {
-        defaultVehicles.push(...rawVehicles);
+        defaultVehicles.push(...cachedFleet);
       } else {
-        const filteredVehicles: VehicleRecordType[] = rawVehicles.filter(
+        const filteredVehicles: VehicleRecordType[] = cachedFleet.filter(
           (vehicle) => vehicle.category === activeCategory,
         );
         defaultVehicles.push(...filteredVehicles);
@@ -105,11 +81,7 @@ const FleetSection = ({ screen }: FleetSectionProps) => {
     }
 
     updateFleetList();
-  }, [activeCategory, rawVehicles.length]);
-
-  React.useEffect(() => {
-    fetchAllVehicles();
-  }, []);
+  }, [activeCategory, cachedFleet.length]);
 
   return (
     <section about="Our Fleet" className="py-6 md:py-8 space-y-6">
@@ -147,7 +119,7 @@ const FleetSection = ({ screen }: FleetSectionProps) => {
         </div>
 
         <>
-          {isFetching ? (
+          {isFetchingFleet ? (
             <div className="w-full max-w-135 h-60 mx-auto rounded-2xl bg-card-bg centralize gap-4 flex-col">
               <div className="w-8 h-8 rounded-full border-2 border-t-0 border-l-0 border-sec-text animate-spin" />
 
@@ -181,7 +153,7 @@ const FleetSection = ({ screen }: FleetSectionProps) => {
 
                   <button
                     className="w-full max-w-60 h-10 mt-4 rounded-full bg-pri-text centralize"
-                    onClick={fetchAllVehicles}
+                    onClick={refreshFleetList}
                   >
                     <p className="text-pri-bg font-medium">Reload</p>
                   </button>

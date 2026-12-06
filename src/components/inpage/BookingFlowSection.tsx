@@ -36,10 +36,8 @@ import {
 import {
   BOOKING_TAX_PERCENTAGE,
   calculateBookingCharges,
-  STARTING_MILE_FOR_REDUCTION_110,
-  STARTING_MILE_FOR_REDUCTION_30,
-  STARTING_MILE_FOR_REDUCTION_50,
-  STARTING_MILE_FOR_REDUCTION_80,
+  FIXED_MILE_AT_30,
+  FIXED_MILE_AT_50,
 } from "@/src/utils/booking";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
@@ -679,30 +677,12 @@ const BookingSummarySection = ({ onClose }: BookingSummarySectionProps) => {
   const estimatedDistance = charges.estimatedDistance;
 
   const autoDeduction: string = React.useMemo(() => {
-    if (
-      estimatedDistance > STARTING_MILE_FOR_REDUCTION_30 &&
-      estimatedDistance < STARTING_MILE_FOR_REDUCTION_50
-    ) {
-      return "(-10%)";
-    }
-
-    if (
-      estimatedDistance > STARTING_MILE_FOR_REDUCTION_50 &&
-      estimatedDistance < STARTING_MILE_FOR_REDUCTION_80
-    ) {
-      return "(-25%)";
-    }
-
-    if (
-      estimatedDistance > STARTING_MILE_FOR_REDUCTION_80 &&
-      estimatedDistance < STARTING_MILE_FOR_REDUCTION_110
-    ) {
-      return "(-30%)";
-    }
-
-    if (estimatedDistance > STARTING_MILE_FOR_REDUCTION_110) {
-      return "(-35%)";
-    }
+    // if (
+    //   estimatedDistance > FIXED_MILE_AT_30 &&
+    //   estimatedDistance < FIXED_MILE_AT_50
+    // ) {
+    //   return "(-10%)";
+    // }
 
     return "";
   }, [estimatedDistance]);
@@ -1050,30 +1030,12 @@ const PendingBookingSection = ({ onClose }: BookingSummarySectionProps) => {
   const estimatedDistance = charges?.estimatedDistance || 0;
 
   const autoDeduction: string = React.useMemo(() => {
-    if (
-      estimatedDistance > STARTING_MILE_FOR_REDUCTION_30 &&
-      estimatedDistance < STARTING_MILE_FOR_REDUCTION_50
-    ) {
-      return "(-10%)";
-    }
-
-    if (
-      estimatedDistance > STARTING_MILE_FOR_REDUCTION_50 &&
-      estimatedDistance < STARTING_MILE_FOR_REDUCTION_80
-    ) {
-      return "(-25%)";
-    }
-
-    if (
-      estimatedDistance > STARTING_MILE_FOR_REDUCTION_80 &&
-      estimatedDistance < STARTING_MILE_FOR_REDUCTION_110
-    ) {
-      return "(-30%)";
-    }
-
-    if (estimatedDistance > STARTING_MILE_FOR_REDUCTION_110) {
-      return "(-35%)";
-    }
+    // if (
+    //   estimatedDistance > FIXED_MILE_AT_30 &&
+    //   estimatedDistance < FIXED_MILE_AT_50
+    // ) {
+    //   return "(-10%)";
+    // }
 
     return "";
   }, [estimatedDistance]);

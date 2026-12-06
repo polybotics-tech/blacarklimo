@@ -12,17 +12,19 @@ import {
   REGISTER,
   REHYDRATE,
 } from "redux-persist";
+import fleetSlice from "./slice/fleetSlice";
 
 const rootReducer = combineReducers({
   booking: bookingSlice.reducer,
   admin: adminSlice.reducer,
+  fleet: fleetSlice.reducer,
 });
 
 const persistedReducer = persistReducer(
   {
     key: "root",
     storage: WebStorage,
-    whitelist: ["admin", "booking"],
+    whitelist: ["admin", "booking", "fleet"],
   },
   rootReducer,
 );
