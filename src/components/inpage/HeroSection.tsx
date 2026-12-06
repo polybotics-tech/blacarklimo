@@ -11,6 +11,7 @@ import {
 import { __Action_updateBookingForm } from "@/src/utils/store/slice/bookingSlice";
 import { ArrowLeftRight } from "lucide-react";
 import Link from "next/link";
+import { TouristAdSmallBanner } from "../reuseable/TouristAdBanner";
 
 const HeroSection = () => {
   //--hooks
@@ -114,6 +115,10 @@ const HeroSection = () => {
             loading="eager"
             className="object-cover"
           />
+
+          <div className="absolute bottom-2 right-2">
+            <TouristAdSmallBanner />
+          </div>
         </div>
       </div>
     </div>
